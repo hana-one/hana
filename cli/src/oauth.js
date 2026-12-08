@@ -159,8 +159,12 @@ async function tokenRequest(tokenEndpoint, form, fetcher, now) {
 				: typeof body.error === 'string'
 					? body.error
 					: `HTTP ${response.status}`;
+		if (form.grant_type !== 'refresh_token') throw new CliError('token_refused', reason);
+		// Only the server refusing the grant ends the sign-in (RFC 6749 §5.2 answers it 400,
+		// a client it does not know 401). A busy or failing server (429, a 5xx) or an answer
+		// with no token is a passing fault: the credential stays, and the next call asks again.
 		throw new CliError(
-			form.grant_type === 'refresh_token' ? 'session_ended' : 'token_refused',
+			response.status === 400 || response.status === 401 ? 'session_ended' : 'unreachable',
 			reason
 		);
 	}

@@ -245,6 +245,20 @@ export async function run(argv, io) {
 		return handle;
 	}
 
+	/**
+	 * The store a call of the tool names: the one the command acts at, for a tool
+	 * whose input takes one (a person's own, such as `profile_save`, takes none,
+	 * and needs no store chosen). A tool the server does not list is sent it, and
+	 * answered by the server.
+	 *
+	 * @param {{ inputSchema?: { properties?: Record<string, unknown> } } | undefined} tool
+	 */
+	function storeFor(tool) {
+		return tool && !('store' in (tool.inputSchema?.properties ?? {}))
+			? {}
+			: { store: storeHandle() };
+	}
+
 	/** @param {CardWords | null | undefined} card */
 	function printCard(card) {
 		if (!card) return;
@@ -474,7 +488,8 @@ export async function run(argv, io) {
 
 		read: () =>
 			withMcp(async (client) => {
-				const answer = await client.callTool(sub ?? '', { ...args.fields, store: storeHandle() });
+				const tool = (await client.listTools()).find((candidate) => candidate.name === sub);
+				const answer = await client.callTool(sub ?? '', { ...args.fields, ...storeFor(tool) });
 				mustBeOk(answer);
 				out(stringifyYaml(answer.value).trimEnd());
 				return 0;
@@ -602,14 +617,17 @@ export async function run(argv, io) {
 		}
 		// The call's key, by the field its tool names: a draft's id, or for a write done at
 		// once the key a retry of it is answered by (the server requires the one it offers).
+		// A key the person gave (--id, or the field in the input they wrote) is kept, so the
+		// same input sent again is answered by what it did the first time.
 		const offered = tool.inputSchema.properties ?? {};
+		const keyField = 'draftId' in offered ? 'draftId' : 'replayKey' in offered ? 'replayKey' : null;
+		const given = keyField && typeof fields[keyField] === 'string' ? fields[keyField] : null;
 		// @allow-random-draw: the caller's draw: bin/hana.js hands node's, a terminal journey drawUuid('cli')
-		const key = flagText(args, 'id') ?? io.randomUUID();
+		const key = flagText(args, 'id') ?? given ?? io.randomUUID();
 		const answer = await client.callTool(action, {
 			...fields,
-			store: storeHandle(),
-			...('draftId' in offered ? { draftId: key } : {}),
-			...('replayKey' in offered ? { replayKey: key } : {}),
+			...storeFor(tool),
+			...(keyField ? { [keyField]: key } : {}),
 			...(args.flags.submit === true ? { submit: true } : {})
 		});
 		return printWrite(answer);

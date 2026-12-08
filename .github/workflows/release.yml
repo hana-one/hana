@@ -1,7 +1,9 @@
 # Publishes a release of this repository: @hana-one/cli on npm, then
 # one.hana/hana in the MCP Registry, which reads the package from npm. Each
 # step is skipped when its version is out already, so the workflow runs again
-# safely: on a tag Hana pushes, or by hand once a secret is set.
+# safely: on the tag Hana pushes for a version, or by hand on that tag once a
+# secret is set (gh workflow run release.yml --ref v<version>). It publishes
+# only the version its tag names: main may hold a version not released yet.
 #
 # npm takes this file as the package's trusted publisher (npmjs.com, the
 # package's settings: organization hana-one, repository hana, workflow
@@ -32,6 +34,13 @@ jobs:
       id-token: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Release only on the tag of the version it publishes
+        run: |
+          version="$(jq -r .version cli/package.json)"
+          if [ "$GITHUB_REF" != "refs/tags/v${version}" ]; then
+            echo "::error::${GITHUB_REF} is not the tag of ${version}: run the release on its tag (gh workflow run release.yml --ref v${version})"
+            exit 1
+          fi
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
         with:
           # Node 24 brings npm 11.5.1 or later, the first that publishes through OIDC.

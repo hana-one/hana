@@ -56,8 +56,10 @@ so when the answer says so.
   retry with the same key answers the first call's answer and does nothing
   twice. Make a new key only for a new act.
 - `brand_profile_save` is the Owner's: a store's name, short name, tagline,
-  about text and contacts. A field left out stays as it is; an empty text
-  clears it. The store's picture and its handle are changed on Hana's pages.
+  about text and contacts. A field left out stays as it is, and a text changes
+  only in the languages given: a language given "" is taken out, the others
+  stay, and null clears the text. A store takes its handle on Hana's page when
+  it goes live, and keeps it; its picture is changed on Hana's pages.
 
 ## Money and places
 

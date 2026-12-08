@@ -9,8 +9,8 @@ import { parse, stringify } from 'yaml';
 
 import { wrap } from './width.js';
 
-/** The fields Hana's MCP server adds to every tool beside the action's own. */
-const HOST_FIELDS = new Set(['store', 'submit', 'draftId']);
+/** The fields Hana's MCP server adds to a tool beside the action's own: the command fills them. */
+const HOST_FIELDS = new Set(['store', 'submit', 'draftId', 'replayKey']);
 
 /** @param {string} text */
 function commentLines(text) {
