@@ -1,0 +1,10 @@
+{
+	"mcpServers": {
+		"hana": {
+			"serverUrl": "https://hana.one/api/mcp",
+			"oauth": {
+				"clientId": "a97789d2-bc65-4bc4-bff4-cc06acc30e59"
+			}
+		}
+	}
+}

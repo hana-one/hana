@@ -1,0 +1,38 @@
+{
+	"name": "@hana-one/cli",
+	"version": "0.1.0",
+	"description": "Hana from your terminal, and Hana's MCP server for a program on your computer",
+	"keywords": [
+		"hana",
+		"mcp",
+		"studio",
+		"classes",
+		"bookings"
+	],
+	"homepage": "https://github.com/hana-one/hana",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/hana-one/hana.git",
+		"directory": "cli"
+	},
+	"license": "UNLICENSED",
+	"mcpName": "one.hana/hana",
+	"type": "module",
+	"bin": {
+		"hana": "bin/hana.js"
+	},
+	"files": [
+		"bin/",
+		"src/*.js",
+		"!src/*.test.js"
+	],
+	"engines": {
+		"node": ">=20"
+	},
+	"publishConfig": {
+		"access": "public"
+	},
+	"dependencies": {
+		"yaml": "2.9.0"
+	}
+}

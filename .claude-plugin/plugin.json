@@ -1,0 +1,23 @@
+{
+	"name": "hana",
+	"version": "0.1.0",
+	"description": "Work in Hana as yourself: run your store (classes, passes, bookings, payroll, its profile) and read your own orders, passes and classes.",
+	"author": {
+		"name": "Hana",
+		"url": "https://hana.one"
+	},
+	"homepage": "https://hana.one",
+	"repository": "https://github.com/hana-one/hana",
+	"keywords": [
+		"hana",
+		"mcp",
+		"studio",
+		"classes",
+		"bookings",
+		"passes"
+	],
+	"icon": "./assets/logo.png",
+	"supportUrl": "https://hana.one/help",
+	"privacyPolicyUrl": "https://hana.one/legal/privacy",
+	"termsOfServiceUrl": "https://hana.one/legal/terms"
+}

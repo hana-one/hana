@@ -1,0 +1,12 @@
+{
+	"mcpServers": {
+		"hana": {
+			"type": "http",
+			"url": "https://hana.one/api/mcp",
+			"oauth": {
+				"clientId": "0a7cc9fe-900a-4330-a36e-d6accdabff0a",
+				"callbackPort": 8977
+			}
+		}
+	}
+}

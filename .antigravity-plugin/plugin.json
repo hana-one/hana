@@ -1,0 +1,27 @@
+{
+	"$schema": "https://antigravity.google/schemas/v1/plugin.json",
+	"name": "hana",
+	"displayName": "Hana",
+	"version": "0.1.0",
+	"description": "Work in Hana as yourself: run your store (classes, passes, bookings, payroll, its profile) and read your own orders, passes and classes.",
+	"logo": "assets/logo.png",
+	"suggestedPrompts": [
+		"Which stores am I part of on Hana?",
+		"Show my upcoming classes and the passes I hold",
+		"Update my store's about text on Hana"
+	],
+	"author": {
+		"name": "Hana",
+		"url": "https://hana.one"
+	},
+	"homepage": "https://hana.one",
+	"repository": "https://github.com/hana-one/hana",
+	"keywords": [
+		"hana",
+		"mcp",
+		"studio",
+		"classes",
+		"bookings",
+		"passes"
+	]
+}

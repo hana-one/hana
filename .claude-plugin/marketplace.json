@@ -1,0 +1,19 @@
+{
+	"$schema": "https://json.schemastore.org/claude-code-marketplace.json",
+	"name": "hana",
+	"description": "Work in Hana as yourself: run your store (classes, passes, bookings, payroll, its profile) and read your own orders, passes and classes.",
+	"owner": {
+		"name": "Hana",
+		"url": "https://hana.one"
+	},
+	"plugins": [
+		{
+			"name": "hana",
+			"source": "./",
+			"description": "Work in Hana as yourself: run your store (classes, passes, bookings, payroll, its profile) and read your own orders, passes and classes.",
+			"version": "0.1.0",
+			"category": "productivity",
+			"homepage": "https://hana.one"
+		}
+	]
+}

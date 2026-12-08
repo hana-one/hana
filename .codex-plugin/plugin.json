@@ -1,0 +1,47 @@
+{
+	"name": "hana",
+	"version": "0.1.0",
+	"description": "Work in Hana as yourself: run your store (classes, passes, bookings, payroll, its profile) and read your own orders, passes and classes.",
+	"author": {
+		"name": "Hana",
+		"url": "https://hana.one"
+	},
+	"homepage": "https://hana.one",
+	"repository": "https://github.com/hana-one/hana",
+	"keywords": [
+		"hana",
+		"mcp",
+		"studio",
+		"classes",
+		"bookings",
+		"passes"
+	],
+	"skills": "./skills/",
+	"mcpServers": {
+		"hana": {
+			"type": "http",
+			"url": "https://hana.one/api/mcp",
+			"oauth": {
+				"clientId": "88f7f45e-3a2d-4f03-a07f-e315fa2dbbce",
+				"callbackPort": 8978
+			}
+		}
+	},
+	"interface": {
+		"displayName": "Hana",
+		"shortDescription": "Run your Hana store and your own bookings",
+		"longDescription": "Work in Hana as yourself: run your store (classes, passes, bookings, payroll, its profile) and read your own orders, passes and classes.",
+		"developerName": "Hana",
+		"category": "Productivity",
+		"websiteURL": "https://hana.one",
+		"privacyPolicyURL": "https://hana.one/legal/privacy",
+		"termsOfServiceURL": "https://hana.one/legal/terms",
+		"defaultPrompt": [
+			"Which stores am I part of on Hana?",
+			"Show my upcoming classes and the passes I hold",
+			"Update my store's about text on Hana"
+		],
+		"composerIcon": "./assets/logo.png",
+		"logo": "./assets/logo.png"
+	}
+}

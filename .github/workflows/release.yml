@@ -1,0 +1,71 @@
+# Publishes a release of this repository: @hana-one/cli on npm, then
+# one.hana/hana in the MCP Registry, which reads the package from npm. Each
+# step is skipped when its version is out already, so the workflow runs again
+# safely: on a tag Hana pushes, or by hand once a secret is set.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  npm:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+      - name: Publish @hana-one/cli unless its version is on npm
+        working-directory: cli
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          name="$(node -p "require('./package.json').name")"
+          version="$(node -p "require('./package.json').version")"
+          if npm view "${name}@${version}" version >/dev/null 2>&1; then
+            echo "${name} ${version} is on npm already"
+            exit 0
+          fi
+          npm publish --provenance --access public
+
+  registry:
+    needs: npm
+    runs-on: ubuntu-latest
+    env:
+      PUBLISHER: v1.8.23
+      PUBLISHER_SHA256: d338561760933e87af6dfce4673b0b9e76d2bb7b954f8d090a9285a77a2d449c
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publish one.hana/hana unless its version is listed
+        env:
+          MCP_PRIVATE_KEY: ${{ secrets.MCP_PRIVATE_KEY }}
+        run: |
+          name="$(jq -r .name server.json)"
+          version="$(jq -r .version server.json)"
+          listed="$(curl -s -o /dev/null -w '%{http_code}' "https://registry.modelcontextprotocol.io/v0.1/servers/${name/\//%2F}/versions/${version}")"
+          if [ "$listed" = 200 ]; then
+            echo "${name} ${version} is listed already"
+            exit 0
+          fi
+          if [ -z "$MCP_PRIVATE_KEY" ]; then
+            echo "::warning::${name} ${version} is not listed: the secret MCP_PRIVATE_KEY is not set yet. Hana's registry-key script sets it and runs this workflow again."
+            exit 0
+          fi
+          curl -fsSL -o publisher.tar.gz "https://github.com/modelcontextprotocol/registry/releases/download/${PUBLISHER}/mcp-publisher_linux_amd64.tar.gz"
+          echo "${PUBLISHER_SHA256}  publisher.tar.gz" | sha256sum -c -
+          tar xzf publisher.tar.gz mcp-publisher
+          ./mcp-publisher login http --domain hana.one
+          ./mcp-publisher publish server.json
