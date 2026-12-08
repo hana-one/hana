@@ -1,6 +1,6 @@
 {
 	"name": "hana",
-	"version": "0.1.1",
+	"version": "0.1.2",
 	"description": "Work in Hana as yourself: run your store (classes, passes, bookings, payroll, its profile) and read your own orders, passes and classes.",
 	"author": {
 		"name": "Hana",

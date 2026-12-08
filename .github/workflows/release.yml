@@ -2,6 +2,14 @@
 # one.hana/hana in the MCP Registry, which reads the package from npm. Each
 # step is skipped when its version is out already, so the workflow runs again
 # safely: on a tag Hana pushes, or by hand once a secret is set.
+#
+# npm takes this file as the package's trusted publisher (npmjs.com, the
+# package's settings: organization hana-one, repository hana, workflow
+# release.yml, no environment). npm 11.5.1 or later asks GitHub for this job's
+# OIDC token first and falls back to the NPM_TOKEN secret only when npm does
+# not trust the workflow, so the first publish goes out under that token and
+# every one after the trusted publisher is set needs no secret: deleting
+# NPM_TOKEN changes nothing here.
 name: Release
 
 on:
@@ -26,11 +34,13 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
         with:
-          node-version: 22
+          # Node 24 brings npm 11.5.1 or later, the first that publishes through OIDC.
+          node-version: 24
           registry-url: https://registry.npmjs.org
       - name: Publish @hana-one/cli unless its version is on npm
         working-directory: cli
         env:
+          # Empty once the secret is deleted: the OIDC token is asked for first.
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
           name="$(node -p "require('./package.json').name")"
@@ -38,6 +48,10 @@ jobs:
           if npm view "${name}@${version}" version >/dev/null 2>&1; then
             echo "${name} ${version} is on npm already"
             exit 0
+          fi
+          if ! node -e 'const [a, b, c] = process.argv[1].split(".").map(Number); process.exit(a * 1e6 + b * 1e3 + c >= 11005001 ? 0 : 1)' "$(npm -v)"; then
+            echo "::error::npm $(npm -v) cannot publish through the trusted publisher (OIDC): it needs 11.5.1 or later"
+            exit 1
           fi
           npm publish --provenance --access public
 
