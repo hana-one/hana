@@ -15,7 +15,7 @@ jobs:
   check:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - name: Every file is the one Hana made
         run: |
           expected="$(jq -r .digest .github/generated.json)"
@@ -24,7 +24,7 @@ jobs:
             echo "::error::These files are not the ones Hana published (digest ${actual}, published ${expected}). Changes are made in Hana's own source; tell us what you need at https://hana.one/help."
             exit 1
           fi
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
         with:
           node-version: 22
       - name: The package installs and starts
