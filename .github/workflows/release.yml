@@ -16,6 +16,10 @@
 # ("oidc Successfully retrieved and set token") or why it did not: at the
 # default level a failed exchange is silent, and with no secret left the publish
 # then ends at "requires you to be logged in" with no word of the cause.
+#
+# The registry job waits until npm serves the version before it lists it: npm
+# takes a couple of minutes to show a version it has accepted, and the registry
+# refuses one it cannot see.
 name: Release
 
 on:
@@ -87,7 +91,7 @@ jobs:
         run: |
           name="$(jq -r .name server.json)"
           version="$(jq -r .version server.json)"
-          listed="$(curl -s -o /dev/null -w '%{http_code}' "https://registry.modelcontextprotocol.io/v0.1/servers/${name/\//%2F}/versions/${version}")"
+          listed="$(curl -s --max-time 30 -o /dev/null -w '%{http_code}' "https://registry.modelcontextprotocol.io/v0.1/servers/${name/\//%2F}/versions/${version}")"
           if [ "$listed" = 200 ]; then
             echo "${name} ${version} is listed already"
             exit 0
@@ -96,7 +100,30 @@ jobs:
             echo "::warning::${name} ${version} is not listed: the secret MCP_PRIVATE_KEY is not set yet. Hana's registry-key script sets it and runs this workflow again."
             exit 0
           fi
-          curl -fsSL -o publisher.tar.gz "https://github.com/modelcontextprotocol/registry/releases/download/${PUBLISHER}/mcp-publisher_linux_amd64.tar.gz"
+          # The registry reads the package from npm and refuses a version npm
+          # does not serve yet. npm takes a couple of minutes after the publish
+          # ("Your package is being processed": v0.1.4 appeared 108 s after it
+          # went out, and this job asked 7 s after), so wait for it by the clock:
+          # 15 minutes from now, each question cut off at 20 s (a connection
+          # that opens and stalls cannot hold the job past that), each wait cut
+          # to the time left, and the last question asked when the time is up,
+          # so a version npm serves during the last wait is listed.
+          package="$(jq -r '.packages[0].identifier' server.json)"
+          deadline=$(($(date +%s) + 900))
+          while :; do
+            code="$(curl -s --max-time 20 -o /dev/null -w '%{http_code}' "https://registry.npmjs.org/${package/\//%2F}/${version}" || true)"
+            [ "$code" = 200 ] && break
+            left=$((deadline - $(date +%s)))
+            [ "$left" -gt 0 ] || break
+            pause=$((left < 15 ? left : 15))
+            echo "${package} ${version} is not served by npm yet (HTTP ${code}): asking again in ${pause} s"
+            sleep "$pause"
+          done
+          if [ "$code" != 200 ]; then
+            echo "::error::${package} ${version} is still not served by npm after 15 minutes (HTTP ${code}): run this workflow again on its tag once it is"
+            exit 1
+          fi
+          curl -fsSL --max-time 120 -o publisher.tar.gz "https://github.com/modelcontextprotocol/registry/releases/download/${PUBLISHER}/mcp-publisher_linux_amd64.tar.gz"
           echo "${PUBLISHER_SHA256}  publisher.tar.gz" | sha256sum -c -
           tar xzf publisher.tar.gz mcp-publisher
           ./mcp-publisher login http --domain hana.one

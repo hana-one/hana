@@ -3,7 +3,7 @@
 	"name": "one.hana/hana",
 	"title": "Hana",
 	"description": "Hana stores: classes, passes, bookings and payroll, and your own orders, as you",
-	"version": "0.1.4",
+	"version": "0.1.5",
 	"websiteUrl": "https://hana.one",
 	"repository": {
 		"url": "https://github.com/hana-one/hana",
@@ -20,7 +20,7 @@
 			"registryType": "npm",
 			"registryBaseUrl": "https://registry.npmjs.org",
 			"identifier": "@hana-one/cli",
-			"version": "0.1.4",
+			"version": "0.1.5",
 			"runtimeHint": "npx",
 			"transport": {
 				"type": "stdio"
