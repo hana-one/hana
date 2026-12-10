@@ -58,8 +58,11 @@ so when the answer says so.
 - `brand_profile_save` is the Owner's: a store's name, short name, tagline,
   about text and contacts. A field left out stays as it is, and a text changes
   only in the languages given: a language given "" is taken out, the others
-  stay, and null clears the text. A store takes its handle on Hana's page when
-  it goes live, and keeps it; its picture is changed on Hana's pages.
+  stay, and null clears the text. Its picture is changed by the address of a
+  picture (`picture_url`): an https address of a JPEG, PNG, WebP or GIF of at
+  most 5 MB on a public web page; a file on the person's own machine is
+  uploaded on Hana's page instead. A store takes its handle on Hana's page when
+  it goes live, and keeps it.
 
 ## Money and places
 

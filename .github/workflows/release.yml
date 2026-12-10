@@ -11,7 +11,11 @@
 # OIDC token first and falls back to the NPM_TOKEN secret only when npm does
 # not trust the workflow, so the first publish goes out under that token and
 # every one after the trusted publisher is set needs no secret: deleting
-# NPM_TOKEN changes nothing here.
+# NPM_TOKEN changes nothing here. The publish runs at npm's verbose level, which
+# is the only one that says whether the OIDC exchange gave npm a token
+# ("oidc Successfully retrieved and set token") or why it did not: at the
+# default level a failed exchange is silent, and with no secret left the publish
+# then ends at "requires you to be logged in" with no word of the cause.
 name: Release
 
 on:
@@ -62,7 +66,12 @@ jobs:
             echo "::error::npm $(npm -v) cannot publish through the trusted publisher (OIDC): it needs 11.5.1 or later"
             exit 1
           fi
-          npm publish --provenance --access public
+          if [ -n "$NODE_AUTH_TOKEN" ]; then
+            echo "NPM_TOKEN is set: npm uses it only when the OIDC exchange gives it no token"
+          else
+            echo "NPM_TOKEN is not set: this publish goes through OIDC or fails"
+          fi
+          npm publish --provenance --access public --loglevel verbose
 
   registry:
     needs: npm
